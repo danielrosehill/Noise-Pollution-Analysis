@@ -17,6 +17,9 @@ Stage 2 (planned): mitigation (masking, ANC, isolation) driven by the analysis.
   mic position, conditions) and get advice on recording well.
 - `spectral-analysis`: spectrograms (ffmpeg, sox), impact timing and hum/whine pitch
   tracking (aubio), measurements (analysis script), then a frequency-level report.
+- `detect-beat`: tempo, beat times and beat strength of nuisance music (aubio, librosa,
+  madmom and an autocorrelation reference, cross-checked) on Modal, via
+  `scripts/detect_beat_modal.py`.
 - `isolate-nuisance`: subtract the room background using a background take (sox
   `noiseprof`/`noisered`), extract a band, and make before/after spectrograms.
 
