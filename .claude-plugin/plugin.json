@@ -1,7 +1,7 @@
 {
   "name": "noise-pollution-analysis",
-  "version": "0.2.0",
-  "description": "Document indoor noise pollution and analyse recordings with ffmpeg, sox and aubio: hums, tones, drone, impacts, isolation from background.",
+  "version": "0.3.0",
+  "description": "Document indoor noise pollution and analyse recordings: spectra, hums, impacts, A/C-weighted metrics, condition comparison, charts and PDF reports.",
   "author": {
     "name": "Daniel Rosehill",
     "url": "https://github.com/danielrosehill"
@@ -13,9 +13,12 @@
     "aubio",
     "audio",
     "ffmpeg",
+    "leq",
     "low-frequency-noise",
     "noise",
     "noise-pollution",
+    "report",
+    "sound-level",
     "sox",
     "spectral-analysis"
   ]

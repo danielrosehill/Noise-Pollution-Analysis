@@ -4,7 +4,8 @@ Agent skills for documenting a noise nuisance at home and analysing recordings o
 the frequency level: which frequencies make it bothersome, whether it is tonal, cyclic,
 impulsive or low-frequency, and what the measurements suggest about its source.
 
-Stage 1 (this release): workspace, sample logging, spectral analysis and reports.
+Stage 1 (this release): workspace, sample logging, spectral analysis, sound-level metrics,
+condition comparison, charts and PDF reports.
 Stage 2 (planned): mitigation (masking, ANC, isolation) driven by the analysis.
 
 ## Skills
@@ -22,6 +23,13 @@ Stage 2 (planned): mitigation (masking, ANC, isolation) driven by the analysis.
   `scripts/detect_beat_modal.py`.
 - `isolate-nuisance`: subtract the room background using a background take (sox
   `noiseprof`/`noisered`), extract a band, and make before/after spectrograms.
+- `noise-metrics`: A- and C-weighted Leq, Fmax, L10, L90 and impacts per minute from a WAV
+  or FLAC, to a stats JSON; uncalibrated dBFS unless a calibration offset is given.
+- `compare-conditions`: window open vs closed, source A vs B, before vs after: delta table,
+  per-band deltas and caveats (same gain and mic position, time gap between recordings).
+- `noise-chart`: level over time, spectrum overlay and condition-effect bars as PNGs.
+- `noise-report`: stats, comparison and charts into a dated PDF; Typst is compiled on Modal
+  (never locally), template in `templates/report.typ`.
 
 ## Toolchain
 
@@ -57,6 +65,41 @@ It writes `analysis.json` plus plots and reports:
 - warnings for lossy formats, low sample rates and phone low-frequency roll-off.
 
 Levels are dBFS (relative) unless you pass a calibration offset.
+
+## Metrics, charts and reports
+
+```bash
+uv run scripts/noise_metrics.py "closed=a.wav" "open=b.wav" --out out/stats.json
+uv run scripts/compare_conditions.py "closed=a.wav" "open=b.wav" --baseline closed --out out/compare.json
+uv run scripts/noise_chart.py "closed=a.wav" "open=b.wav" --out out/charts
+uv run scripts/build_report.py --stats out/stats.json --charts out/charts --compare out/compare.json \
+  --summary-file out/summary.txt --out out/reports        # compiles on Modal
+```
+
+Levels are uncalibrated dBFS unless `--cal-offset-db` (or the profile) is set. The report needs a
+Modal account and profile; `--no-compile` stages the Typst folder without compiling. What these
+were generalised from: `docs/generalisation.md`.
+
+## User profile
+
+Optional file `~/.config/noise-pollution-analysis/profile.json` (override the path with
+`$NPA_PROFILE`). Scripts read it if present; the plugin never ships personal values.
+
+```json
+{
+  "microphone": "your mic model",
+  "interface": "your audio interface",
+  "default_rooms": ["bedroom", "living room"],
+  "default_conditions": ["window open", "window closed"],
+  "cal_offset_db": 0,
+  "modal_profile": "your-modal-profile",
+  "setup_lines": ["Microphone: ...", "Interface and sample rate: ...", "Room and position: ..."]
+}
+```
+
+`cal_offset_db` is used when `--cal-offset-db` is not given; `modal_profile` when
+`--modal-profile` and `$MODAL_PROFILE` are not; `setup_lines` fill the report's "How it was
+recorded" section. Skills may offer these labels as defaults and ask once to save new ones.
 
 ## Recording tips
 
